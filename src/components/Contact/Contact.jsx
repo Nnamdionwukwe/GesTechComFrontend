@@ -117,6 +117,13 @@ const Contact = () => {
       color: "#10B981",
     },
     {
+      icon: Phone,
+      title: "whatsapp",
+      value: "https://wa.me/message/RN5LDYWKCB5XA1",
+      link: "https://wa.me/message/RN5LDYWKCB5XA1",
+      color: "#10B981",
+    },
+    {
       icon: MapPin,
       title: "Visit Us",
       value: "Patience Offiong Streeet, Mabushipe, Abuja",
@@ -231,6 +238,21 @@ const Contact = () => {
                     <label htmlFor="phone">
                       <Phone size={18} />
                       Phone Number
+                    </label>
+                    <input
+                      type="tel"
+                      id="phone"
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      placeholder="+234 (903) 123-4567"
+                    />
+                  </div>
+
+                  <div className={styles.formGroup}>
+                    <label htmlFor="phone">
+                      <Phone size={18} />
+                      Whatsapp
                     </label>
                     <input
                       type="tel"
