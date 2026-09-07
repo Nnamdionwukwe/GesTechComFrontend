@@ -106,7 +106,7 @@ const Contact = () => {
       icon: Mail,
       title: "Email Us",
       value: "contact@gestechcom.com",
-      link: "mailto:contact@gestechcom.com",
+      link: "mailto:gestechc@gmail.com",
       color: "#EF4444",
     },
     {
@@ -246,21 +246,6 @@ const Contact = () => {
                       value={formData.phone}
                       onChange={handleChange}
                       placeholder="+234 (903) 123-4567"
-                    />
-                  </div>
-
-                  <div className={styles.formGroup}>
-                    <label htmlFor="phone">
-                      <Phone size={18} />
-                      Whatsapp
-                    </label>
-                    <input
-                      type="tel"
-                      id="phone"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      placeholder="https://wa.me/message/RN5LDYWKCB5XA1"
                     />
                   </div>
 
