@@ -237,9 +237,6 @@ const AgencyHomePage = () => {
       <section className={styles.hero}>
         <div className={styles.heroContent}>
           <div className={styles.heroText}>
-            <span className={styles.badge}>
-              <Zap size={16} />
-            </span>
             <h1 className={styles.heroTitle}>
               Transform Your Business with
               <span className={styles.gradient}> Cutting-Edge Technology</span>
