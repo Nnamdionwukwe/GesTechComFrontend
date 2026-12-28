@@ -49,7 +49,7 @@ const toSafeString = (v) => {
   }
 };
 
-/* ---------- skeleton (kept) ---------- */
+/* ---------- skeleton ---------- */
 
 const Skeleton = () => (
   <div className={styles.page}>
@@ -64,7 +64,7 @@ const Skeleton = () => (
   </div>
 );
 
-/* ---------- pills / chips ---------- */
+/* ---------- pills ---------- */
 
 const Pill = ({ children, tone = "default" }) => (
   <span className={`${styles.pill} ${styles[`pill_${tone}`] || ""}`}>
@@ -109,6 +109,14 @@ const ProjectDetail = () => {
     };
   }, [slug]);
 
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate("/portfolio");
+    }
+  };
+
   if (loading) return <Skeleton />;
 
   if (error || !project) {
@@ -138,12 +146,19 @@ const ProjectDetail = () => {
   const techs = toArray(project.technologies);
   const feats = toArray(project.features);
   const gallery = toArray(project.gallery_images || project.images);
+
   const liveUrl =
-    toSafeString(project.live_url) ||
-    toSafeString(project.project_url) ||
-    toSafeString(project.demo_url);
+    toSafeString(project.live_url) || toSafeString(project.project_url);
+  const demoUrl = toSafeString(project.demo_url);
+  const playStoreUrl = toSafeString(project.play_store_url);
+  const appStoreUrl = toSafeString(project.app_store_url);
   const githubUrl = toSafeString(project.github_url);
   const caseStudyUrl = toSafeString(project.case_study_url);
+
+  // If liveUrl is missing but demoUrl exists, treat demoUrl as the live link
+  const primaryLiveUrl = liveUrl || demoUrl;
+  const showSeparateDemo = liveUrl && demoUrl && liveUrl !== demoUrl;
+
   const heroImg =
     toSafeString(project.hero_image) ||
     toSafeString(project.thumbnail) ||
@@ -154,16 +169,24 @@ const ProjectDetail = () => {
   const category = toSafeString(project.category);
   const year = toSafeString(project.year);
 
+  const caseStudyLabel = caseStudyUrl.includes("play.google.com")
+    ? "Google Play"
+    : caseStudyUrl.includes("apps.apple.com")
+      ? "App Store"
+      : "Case Study";
+
+  const CaseStudyIcon =
+    caseStudyUrl.includes("play.google.com") ||
+    caseStudyUrl.includes("apps.apple.com")
+      ? ExternalLink
+      : Award;
+
   return (
     <div className={styles.page}>
       {/* Sticky top bar */}
       <div className={styles.topBar}>
         <div className={styles.topBarInner}>
-          <button
-            type="button"
-            className={styles.backBtn}
-            onClick={() => navigate(-1)}
-          >
+          <button type="button" className={styles.backBtn} onClick={handleBack}>
             <ArrowLeft size={18} />
             Back
           </button>
@@ -224,9 +247,9 @@ const ProjectDetail = () => {
           )}
 
           <div className={styles.actions}>
-            {liveUrl && (
+            {primaryLiveUrl && (
               <a
-                href={liveUrl}
+                href={primaryLiveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.primaryBtn}
@@ -234,6 +257,40 @@ const ProjectDetail = () => {
                 <ExternalLink size={18} /> Visit Live Site
               </a>
             )}
+
+            {showSeparateDemo && (
+              <a
+                href={demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.secondaryBtn}
+              >
+                <Globe size={18} /> View Demo
+              </a>
+            )}
+
+            {playStoreUrl && (
+              <a
+                href={playStoreUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.secondaryBtn}
+              >
+                <ExternalLink size={18} /> Google Play
+              </a>
+            )}
+
+            {appStoreUrl && (
+              <a
+                href={appStoreUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.secondaryBtn}
+              >
+                <ExternalLink size={18} /> App Store
+              </a>
+            )}
+
             {githubUrl && (
               <a
                 href={githubUrl}
@@ -244,6 +301,7 @@ const ProjectDetail = () => {
                 <Github size={18} /> GitHub
               </a>
             )}
+
             {caseStudyUrl && (
               <a
                 href={caseStudyUrl}
@@ -251,7 +309,7 @@ const ProjectDetail = () => {
                 rel="noopener noreferrer"
                 className={styles.secondaryBtn}
               >
-                <Award size={18} /> Case Study
+                <CaseStudyIcon size={18} /> {caseStudyLabel}
               </a>
             )}
           </div>
