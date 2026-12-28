@@ -55,6 +55,8 @@ const ProjectsManagement = () => {
     thumbnail: "",
     hero_image: "",
     gallery_images: [],
+    live_url: "",
+    project_url: "",
     demo_url: "",
     github_url: "",
     case_study_url: "",
@@ -87,7 +89,6 @@ const ProjectsManagement = () => {
       });
       const data = await response.json();
       if (data.success) {
-        // setProjects(data.data.projects || data.data);
         setProjects(data.projects || []);
       }
     } catch (err) {
@@ -225,6 +226,8 @@ const ProjectsManagement = () => {
         gallery_images: Array.isArray(project.gallery_images)
           ? project.gallery_images
           : [],
+        live_url: project.live_url || "",
+        project_url: project.project_url || "",
         demo_url: project.demo_url || "",
         github_url: project.github_url || "",
         case_study_url: project.case_study_url || "",
@@ -257,6 +260,8 @@ const ProjectsManagement = () => {
       thumbnail: "",
       hero_image: "",
       gallery_images: [],
+      live_url: "",
+      project_url: "",
       demo_url: "",
       github_url: "",
       case_study_url: "",
@@ -462,12 +467,24 @@ const ProjectsManagement = () => {
                 </div>
 
                 <div className={styles.projectLinks}>
+                  {(project.live_url || project.project_url) && (
+                    <a
+                      href={project.live_url || project.project_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.linkBtn}
+                      title="Live Website"
+                    >
+                      <ExternalLink size={14} />
+                    </a>
+                  )}
                   {project.demo_url && (
                     <a
                       href={project.demo_url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={styles.linkBtn}
+                      title="Demo"
                     >
                       <Globe size={14} />
                     </a>
@@ -478,6 +495,7 @@ const ProjectsManagement = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       className={styles.linkBtn}
+                      title="GitHub"
                     >
                       <Github size={14} />
                     </a>
@@ -488,6 +506,7 @@ const ProjectsManagement = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       className={styles.linkBtn}
+                      title="Case Study"
                     >
                       <ExternalLink size={14} />
                     </a>
@@ -595,6 +614,66 @@ const ProjectView = ({ formData }) => (
           <span className={styles.viewLabel}>Year:</span>
           <span>{formData.year}</span>
         </div>
+        {formData.live_url && (
+          <div className={styles.viewItem}>
+            <span className={styles.viewLabel}>Live URL:</span>
+            <a
+              href={formData.live_url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {formData.live_url}
+            </a>
+          </div>
+        )}
+        {formData.project_url && (
+          <div className={styles.viewItem}>
+            <span className={styles.viewLabel}>Project URL:</span>
+            <a
+              href={formData.project_url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {formData.project_url}
+            </a>
+          </div>
+        )}
+        {formData.demo_url && (
+          <div className={styles.viewItem}>
+            <span className={styles.viewLabel}>Demo URL:</span>
+            <a
+              href={formData.demo_url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {formData.demo_url}
+            </a>
+          </div>
+        )}
+        {formData.github_url && (
+          <div className={styles.viewItem}>
+            <span className={styles.viewLabel}>GitHub:</span>
+            <a
+              href={formData.github_url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {formData.github_url}
+            </a>
+          </div>
+        )}
+        {formData.case_study_url && (
+          <div className={styles.viewItem}>
+            <span className={styles.viewLabel}>Case Study:</span>
+            <a
+              href={formData.case_study_url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {formData.case_study_url}
+            </a>
+          </div>
+        )}
       </div>
     </div>
 
@@ -834,6 +913,28 @@ const ProjectForm = ({
           value={formData.hero_image}
           onChange={handleInputChange}
           placeholder="https://example.com/hero.jpg"
+        />
+      </div>
+
+      <div className={styles.formGroup}>
+        <label>Live Website URL</label>
+        <input
+          type="url"
+          name="live_url"
+          value={formData.live_url}
+          onChange={handleInputChange}
+          placeholder="https://example.com"
+        />
+      </div>
+
+      <div className={styles.formGroup}>
+        <label>Project URL</label>
+        <input
+          type="url"
+          name="project_url"
+          value={formData.project_url}
+          onChange={handleInputChange}
+          placeholder="https://project.example.com"
         />
       </div>
 
