@@ -28,6 +28,7 @@ import OrderDetails from "./components/Orders/Orderdetails";
 import { ToastProvider } from "./components/Toast/Toastcontainer";
 import PaymentVerify from "./pages/PaymentVerify/PaymentVerify";
 import Register from "./pages/Register";
+import ProjectDetail from "./components/Portfolio/ProjectDetail";
 
 // Reads auth state from localStorage
 const getAuth = () => {
@@ -127,6 +128,7 @@ function App() {
           <Route path="/services/:slug" element={<ServiceSlugRoute />} />
 
           <Route path="/portfolio" element={<Portfolio />} />
+          <Route path="/portfolio/:slug" element={<ProjectDetail />} />
           <Route path="/about" element={<About />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/contact" element={<Contact />} />

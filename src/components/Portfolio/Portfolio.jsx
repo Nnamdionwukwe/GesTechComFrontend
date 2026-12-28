@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   Search,
-  Filter,
   ExternalLink,
   Calendar,
   Tag,
@@ -19,6 +18,25 @@ import {
 import styles from "./Portfolio.module.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5001";
+
+// Normalize any JSONB-ish value into a real array
+const toArray = (v) => {
+  if (Array.isArray(v)) return v;
+  if (v == null) return [];
+  if (typeof v === "string") {
+    try {
+      const parsed = JSON.parse(v);
+      if (Array.isArray(parsed)) return parsed;
+    } catch {
+      // not JSON — try comma-separated
+    }
+    return v
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  return [];
+};
 
 const Portfolio = () => {
   const [projects, setProjects] = useState([]);
@@ -56,25 +74,34 @@ const Portfolio = () => {
 
     // Filter by category
     if (activeFilter !== "all") {
-      filtered = filtered.filter(
-        (project) =>
-          project.category?.toLowerCase() === activeFilter.toLowerCase() ||
-          project.service?.toLowerCase().includes(activeFilter.toLowerCase()),
-      );
+      filtered = filtered.filter((project) => {
+        const cat = (project.category || "").toLowerCase();
+        const svc = (
+          project.service_name ||
+          project.service ||
+          ""
+        ).toLowerCase();
+        return (
+          cat === activeFilter.toLowerCase() ||
+          cat.includes(activeFilter.toLowerCase()) ||
+          svc.includes(activeFilter.toLowerCase())
+        );
+      });
     }
 
     // Filter by search query
     if (searchQuery) {
-      filtered = filtered.filter(
-        (project) =>
-          project.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          project.description
-            ?.toLowerCase()
-            .includes(searchQuery.toLowerCase()) ||
-          project.technologies?.some((tech) =>
-            tech.toLowerCase().includes(searchQuery.toLowerCase()),
-          ),
-      );
+      const q = searchQuery.toLowerCase();
+      filtered = filtered.filter((project) => {
+        const techs = toArray(project.technologies).map((t) =>
+          String(t).toLowerCase(),
+        );
+        return (
+          project.title?.toLowerCase().includes(q) ||
+          project.description?.toLowerCase().includes(q) ||
+          techs.some((t) => t.includes(q))
+        );
+      });
     }
 
     setFilteredProjects(filtered);
@@ -222,74 +249,79 @@ const Portfolio = () => {
             </div>
           ) : (
             <div className={styles.projectsGrid}>
-              {displayProjects.map((project, index) => (
-                <div
-                  key={project.id || index}
-                  className={styles.projectCard}
-                  style={{ animationDelay: `${index * 0.1}s` }}
-                >
-                  <div className={styles.projectImage}>
-                    <img
-                      src={
-                        project.thumbnail ||
-                        "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800"
-                      }
-                      alt={project.title}
-                    />
-                    <div className={styles.projectOverlay}>
-                      <Link
-                        to={`/portfolio/${project.slug || project.id}`}
-                        className={styles.viewProject}
-                      >
-                        <ExternalLink size={24} />
-                      </Link>
-                    </div>
-                  </div>
-
-                  <div className={styles.projectContent}>
-                    <div className={styles.projectMeta}>
-                      {project.category && (
-                        <span className={styles.category}>
-                          <Tag size={14} />
-                          {project.category.replace(/-/g, " ")}
+              {displayProjects.map((project, index) => {
+                const techs = toArray(project.technologies);
+                const detailPath = `/portfolio/${project.slug || project.id}`;
+                return (
+                  <Link
+                    key={project.id || index}
+                    to={detailPath}
+                    className={styles.projectCard}
+                    style={{ animationDelay: `${index * 0.1}s` }}
+                  >
+                    <div className={styles.projectImage}>
+                      <img
+                        src={
+                          project.thumbnail ||
+                          project.thumbnail_url ||
+                          project.image ||
+                          "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800"
+                        }
+                        alt={project.title}
+                      />
+                      <div className={styles.projectOverlay}>
+                        <span className={styles.viewProject}>
+                          <ExternalLink size={24} />
                         </span>
-                      )}
-                      {project.year && (
-                        <span className={styles.year}>
-                          <Calendar size={14} />
-                          {project.year}
-                        </span>
-                      )}
+                      </div>
                     </div>
 
-                    <h3>{project.title}</h3>
-                    <p>{project.description}</p>
+                    <div className={styles.projectContent}>
+                      <div className={styles.projectMeta}>
+                        {project.category && (
+                          <span className={styles.category}>
+                            <Tag size={14} />
+                            {project.category.replace(/-/g, " ")}
+                          </span>
+                        )}
+                        {project.year && (
+                          <span className={styles.year}>
+                            <Calendar size={14} />
+                            {project.year}
+                          </span>
+                        )}
+                      </div>
 
-                    {project.technologies &&
-                      project.technologies.length > 0 && (
+                      <h3>{project.title}</h3>
+                      <p>{project.description}</p>
+
+                      {techs.length > 0 && (
                         <div className={styles.techStack}>
-                          {project.technologies.slice(0, 3).map((tech, i) => (
+                          {techs.slice(0, 3).map((tech, i) => (
                             <span key={i} className={styles.techBadge}>
                               {tech}
                             </span>
                           ))}
-                          {project.technologies.length > 3 && (
+                          {techs.length > 3 && (
                             <span className={styles.techBadge}>
-                              +{project.technologies.length - 3}
+                              +{techs.length - 3}
                             </span>
                           )}
                         </div>
                       )}
 
-                    {project.client && (
-                      <div className={styles.client}>
-                        <Users size={14} />
-                        <span>Client: {project.client}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
+                      {(project.client_name || project.client) && (
+                        <div className={styles.client}>
+                          <Users size={14} />
+                          <span>
+                            Client: {project.client_name || project.client}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           )}
         </div>
