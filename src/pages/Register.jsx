@@ -22,7 +22,6 @@ import {
 import styles from "./Register.module.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5001";
-// const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 
 const getPasswordStrength = (password) => {
   if (!password) return { score: 0, label: "", color: "" };

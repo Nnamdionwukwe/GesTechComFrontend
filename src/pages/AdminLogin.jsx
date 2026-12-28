@@ -2,10 +2,15 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Lock, Mail, Eye, EyeOff, Sun, Moon } from "lucide-react";
+import {
+  GOOGLE_CLIENT_ID,
+  loadGoogleScript,
+  initGoogleOnce,
+  renderGoogleButton,
+} from "../lib/googleAuth";
 import styles from "./AdminLogin.module.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5001";
-const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 
 function saveAuth(data) {
   const token = data.token || data.tokens?.accessToken;
@@ -29,8 +34,8 @@ function GoogleSignInButton({ onSuccess, onError }) {
 
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID) return;
+    let cancelled = false;
 
-    // handleCredential defined inside useEffect — no hoisting/ordering issue
     const handleCredential = async ({ credential }) => {
       try {
         const res = await fetch(`${API_URL}/api/auth/google/verify`, {
@@ -46,40 +51,20 @@ function GoogleSignInButton({ onSuccess, onError }) {
       }
     };
 
-    const init = () => {
-      if (!window.google?.accounts?.id || !containerRef.current) return;
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleCredential,
-        auto_select: false,
-      });
-      window.google.accounts.id.renderButton(containerRef.current, {
-        type: "standard",
-        theme: "outline",
-        size: "large",
-        text: "signin_with",
-        shape: "rectangular",
-        logo_alignment: "left",
-        width: containerRef.current.offsetWidth || 340,
-      });
-    };
-
-    if (window.google?.accounts?.id) {
-      init();
-    } else {
-      const existing = document.getElementById("gsi-script");
-      if (!existing) {
-        const s = document.createElement("script");
-        s.id = "gsi-script";
-        s.src = "https://accounts.google.com/gsi/client";
-        s.async = true;
-        s.defer = true;
-        s.onload = init;
-        document.head.appendChild(s);
-      } else {
-        existing.addEventListener("load", init, { once: true });
+    (async () => {
+      try {
+        await loadGoogleScript();
+        if (cancelled) return;
+        initGoogleOnce(handleCredential);
+        renderGoogleButton(containerRef.current, { text: "signin_with" });
+      } catch {
+        onErrorRef.current("Failed to load Google Sign-In");
       }
-    }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   if (!GOOGLE_CLIENT_ID) return null;
