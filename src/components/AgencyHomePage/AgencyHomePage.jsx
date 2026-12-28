@@ -21,6 +21,25 @@ import ServiceVariantsModal from "../../pages/Servicevariantsmodal/Servicevarian
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5001";
 
+// Normalize any JSONB-ish value into a real array
+const toArray = (v) => {
+  if (Array.isArray(v)) return v;
+  if (v == null) return [];
+  if (typeof v === "string") {
+    try {
+      const parsed = JSON.parse(v);
+      if (Array.isArray(parsed)) return parsed;
+    } catch {
+      // not JSON — try comma-separated
+    }
+    return v
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  return [];
+};
+
 const AgencyHomePage = () => {
   const navigate = useNavigate();
   const [services, setServices] = useState([]);
@@ -214,14 +233,12 @@ const AgencyHomePage = () => {
         )}
       </div>
 
-      {/* Rest of the component remains the same */}
       {/* Hero Section */}
       <section className={styles.hero}>
         <div className={styles.heroContent}>
           <div className={styles.heroText}>
             <span className={styles.badge}>
               <Zap size={16} />
-              {/* <span>GTC</span> */}
             </span>
             <h1 className={styles.heroTitle}>
               Transform Your Business with
@@ -299,6 +316,7 @@ const AgencyHomePage = () => {
           <div className={styles.servicesGrid}>
             {services.slice(0, 6).map((service) => {
               const Icon = serviceIcons[service.category] || Code;
+              const features = toArray(service.features);
               return (
                 <div key={service.id} className={styles.serviceCard}>
                   <Link
@@ -311,7 +329,7 @@ const AgencyHomePage = () => {
                     <h3>{service.name}</h3>
                     <p>{service.tagline}</p>
                     <div className={styles.serviceFeatures}>
-                      {service.features?.slice(0, 3).map((feature, idx) => (
+                      {features.slice(0, 3).map((feature, idx) => (
                         <span key={idx} className={styles.featureBadge}>
                           <Check size={14} />
                           {feature}
@@ -429,38 +447,41 @@ const AgencyHomePage = () => {
           </div>
 
           <div className={styles.portfolioGrid}>
-            {projects.map((project) => (
-              <Link
-                to={`/portfolio/${project.slug}`}
-                key={project.id}
-                className={styles.projectCard}
-              >
-                <div className={styles.projectImage}>
-                  <img
-                    src={project.thumbnail || "/placeholder-project.jpg"}
-                    alt={project.title}
-                  />
-                  <div className={styles.projectOverlay}>
-                    <span className={styles.projectCategory}>
-                      {project.service_name}
-                    </span>
-                  </div>
-                </div>
-                <div className={styles.projectContent}>
-                  <h3>{project.title}</h3>
-                  <p>{project.description}</p>
-                  {project.technologies && (
-                    <div className={styles.techStack}>
-                      {project.technologies.slice(0, 3).map((tech, idx) => (
-                        <span key={idx} className={styles.techBadge}>
-                          {tech}
-                        </span>
-                      ))}
+            {projects.map((project) => {
+              const technologies = toArray(project.technologies);
+              return (
+                <Link
+                  to={`/portfolio/${project.slug}`}
+                  key={project.id}
+                  className={styles.projectCard}
+                >
+                  <div className={styles.projectImage}>
+                    <img
+                      src={project.thumbnail || "/placeholder-project.jpg"}
+                      alt={project.title}
+                    />
+                    <div className={styles.projectOverlay}>
+                      <span className={styles.projectCategory}>
+                        {project.service_name}
+                      </span>
                     </div>
-                  )}
-                </div>
-              </Link>
-            ))}
+                  </div>
+                  <div className={styles.projectContent}>
+                    <h3>{project.title}</h3>
+                    <p>{project.description}</p>
+                    {technologies.length > 0 && (
+                      <div className={styles.techStack}>
+                        {technologies.slice(0, 3).map((tech, idx) => (
+                          <span key={idx} className={styles.techBadge}>
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
           </div>
 
           <div className={styles.sectionCTA}>
@@ -490,7 +511,11 @@ const AgencyHomePage = () => {
                     <Star
                       key={i}
                       size={16}
-                      fill={i < testimonial.rating ? "currentColor" : "none"}
+                      fill={
+                        i < Number(testimonial.rating || 0)
+                          ? "currentColor"
+                          : "none"
+                      }
                     />
                   ))}
                 </div>
@@ -505,15 +530,28 @@ const AgencyHomePage = () => {
                         alt={testimonial.author_name}
                       />
                     ) : (
-                      <span>{testimonial.author_name.charAt(0)}</span>
+                      <span>
+                        {(
+                          testimonial.author_name ||
+                          testimonial.client_name ||
+                          "?"
+                        )
+                          .charAt(0)
+                          .toUpperCase()}
+                      </span>
                     )}
                   </div>
                   <div>
-                    <h4>{testimonial.author_name}</h4>
-                    <p>{testimonial.author_position}</p>
+                    <h4>
+                      {testimonial.author_name || testimonial.client_name}
+                    </h4>
+                    <p>
+                      {testimonial.author_position ||
+                        testimonial.client_position}
+                    </p>
                     {testimonial.client_name && (
                       <span className={styles.companyName}>
-                        {testimonial.client_name}
+                        {testimonial.client_company || testimonial.client_name}
                       </span>
                     )}
                   </div>
