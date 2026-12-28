@@ -17,7 +17,13 @@
   border-bottom-color: var(--border-color);
   box-shadow: 0 2px 20px var(--shadow);
 }
-
+.logoImage {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+  display: block;
+}
 .container {
   max-width: 1400px;
   margin: 0 auto;

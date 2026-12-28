@@ -87,8 +87,12 @@ const Navigation = () => {
       <div className={styles.container}>
         {/* Logo */}
         <Link to="/" className={styles.logo}>
-          <div className={styles.logoIcon}>GTC</div>
-          <span className={styles.logoText}>GesTechCom</span>
+          <img
+            src="/GesTechCom.JPG"
+            alt="GesTech"
+            className={styles.logoImage}
+          />
+          <span className={styles.logoText}>GesTech</span>
         </Link>
 
         {/* Desktop Navigation */}
