@@ -1,4 +1,10 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useParams,
+} from "react-router-dom";
 import "./App.css";
 import AgencyHomePage from "./components/AgencyHomePage/AgencyHomePage";
 import Navigation from "./components/Navigation/Navigation";
@@ -53,6 +59,29 @@ const GuestRoute = ({ children }) => {
   return children;
 };
 
+// Resolves /services/:slug to the correct service page
+const ServiceSlugRoute = () => {
+  const { slug } = useParams();
+
+  switch (slug) {
+    case "custom-software-development":
+    case "software-development":
+      return <SoftwareDevelopment />;
+    case "mobile-app-development":
+      return <MobileAppDevelopment />;
+    case "web-development":
+      return <WebDevelopment />;
+    case "ui-ux-design":
+      return <UIUXDesign />;
+    case "social-media-management":
+      return <SocialMediaManagement />;
+    case "digital-marketing":
+      return <DigitalMarketing />;
+    default:
+      return <Navigate to="/" replace />;
+  }
+};
+
 function App() {
   return (
     <ToastProvider>
@@ -94,32 +123,16 @@ function App() {
           <Route path="/orders" element={<Orders />} />
           <Route path="/orders/:id" element={<OrderDetails />} />
 
-          <Route
-            path="/services/custom-software-development"
-            element={<SoftwareDevelopment />}
-          />
-          <Route
-            path="/services/mobile-app-development"
-            element={<MobileAppDevelopment />}
-          />
-          <Route
-            path="/services/web-development"
-            element={<WebDevelopment />}
-          />
-          <Route path="/services/ui-ux-design" element={<UIUXDesign />} />
-          <Route
-            path="/services/social-media-management"
-            element={<SocialMediaManagement />}
-          />
-          <Route
-            path="/services/digital-marketing"
-            element={<DigitalMarketing />}
-          />
+          {/* Dynamic service route — handles software-development and all others */}
+          <Route path="/services/:slug" element={<ServiceSlugRoute />} />
 
           <Route path="/portfolio" element={<Portfolio />} />
           <Route path="/about" element={<About />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/contact" element={<Contact />} />
+
+          {/* Catch-all: redirect unknown paths home */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </ToastProvider>
