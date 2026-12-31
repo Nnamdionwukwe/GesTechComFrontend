@@ -1,0 +1,22 @@
+[
+  "/",
+  "/portfolio",
+  "/about",
+  "/blog",
+  "/contact",
+  {
+    "path": "/services/software-development",
+    "title": "Software Development in Abuja | GesTechCom",
+    "description": "Custom software development in Abuja, Nigeria. We build scalable web and mobile applications for Nigerian businesses."
+  },
+  {
+    "path": "/services/mobile-app-development",
+    "title": "Mobile App Development Abuja | GesTechCom",
+    "description": "iOS and Android app development in Nigeria. React Native and native apps for Abuja and Lagos businesses."
+  },
+  {
+    "path": "/services/web-development",
+    "title": "Web Development Company Abuja | GesTechCom",
+    "description": "Professional website development in Abuja. E-commerce, corporate sites, and web apps for Nigerian brands."
+  }
+]

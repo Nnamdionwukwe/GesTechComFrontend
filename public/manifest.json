@@ -1,0 +1,16 @@
+{
+  "name": "GesTechCom — Tech Company in Abuja",
+  "short_name": "GesTechCom",
+  "description": "Software, mobile apps, and web development in Abuja, Nigeria.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#d97706",
+  "icons": [
+    {
+      "src": "/GesTechCom.JPG",
+      "sizes": "any",
+      "type": "image/jpeg"
+    }
+  ]
+}

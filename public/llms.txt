@@ -1,0 +1,25 @@
+# GesTechCom
+> Tech company in Abuja, Nigeria building software, mobile apps, and websites for Nigerian businesses.
+
+## Services
+- Software Development: Custom web and enterprise software for Nigerian companies. https://gestechcom.com/services/software-development
+- Mobile App Development: iOS and Android apps for Abuja and Lagos businesses. https://gestechcom.com/services/mobile-app-development
+- Web Development: Professional websites and e-commerce for Nigerian brands. https://gestechcom.com/services/web-development
+- UI/UX Design: User-centered design for African markets. https://gestechcom.com/services/ui-ux-design
+- Social Media Management: Content and community management for Nigerian brands. https://gestechcom.com/services/social-media-management
+- Digital Marketing: SEO, paid ads, and growth marketing in Nigeria. https://gestechcom.com/services/digital-marketing
+
+## Portfolio
+- SkilledProz: Global work platform (50+ countries, 29 currencies). https://gestechcom.com/portfolio/skilledproz-global-work-platform
+- Deusizi Sparkle: Home cleaning platform for Abuja and Lagos. https://gestechcom.com/portfolio/deusizi-sparkle-home-cleaning
+- Designers Definition: Luxury menswear boutique in Wuse 2, Abuja. https://gestechcom.com/portfolio/designers-definition-luxury-boutique
+- Sugar Cocktail Bar: Digital menu for Abuja cocktail bar. https://gestechcom.com/portfolio/sugar-cocktail-bar-digital-menu
+
+## About
+GesTechCom is a technology company based in Abuja, Nigeria. Founded by Nnamdi Onwukwe. We serve clients across Abuja, Lagos, and internationally.
+https://gestechcom.com/about
+
+## Contact
+Email: info@gestechcom.com
+Location: Abuja, FCT, Nigeria
+https://gestechcom.com/contact
