@@ -16,6 +16,7 @@ import {
   Lightbulb,
 } from "lucide-react";
 import styles from "./Blog.module.css";
+import FAQ from "../FAQ/FAQ";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5001";
 
@@ -436,6 +437,8 @@ const Blog = () => {
           )}
         </div>
       </section>
+
+      <FAQ />
     </div>
   );
 };

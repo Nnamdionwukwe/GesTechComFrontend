@@ -18,6 +18,7 @@ import {
   Mail,
 } from "lucide-react";
 import styles from "./About.module.css";
+import FAQ from "../FAQ/FAQ";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5001";
 
@@ -455,6 +456,8 @@ const About = () => {
           </a>
         </div>
       </section>
+
+      <FAQ />
     </div>
   );
 };

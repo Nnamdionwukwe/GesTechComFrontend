@@ -18,6 +18,7 @@ import {
   Layers,
 } from "lucide-react";
 import styles from "./ProjectDetail.module.css";
+import FAQ from "../FAQ/FAQ";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5001";
 
@@ -476,6 +477,8 @@ const ProjectDetail = () => {
             </div>
           </section>
         )}
+
+        <FAQ />
 
         {/* Bottom back actions */}
         <div className={styles.bottomActions}>

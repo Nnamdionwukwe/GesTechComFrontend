@@ -16,6 +16,7 @@ import {
   Instagram,
 } from "lucide-react";
 import styles from "./Contact.module.css";
+import FAQ from "../FAQ/FAQ";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5001";
 
@@ -433,6 +434,8 @@ const Contact = () => {
           </div>
         </div>
       </section>
+
+      <FAQ />
     </div>
   );
 };

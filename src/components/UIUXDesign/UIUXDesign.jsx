@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import styles from "./UIUXDesign.module.css";
+import FAQ from "../FAQ/FAQ";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5001";
 
@@ -413,6 +414,8 @@ const UIUXDesign = () => {
           </Link>
         </div>
       </section>
+
+      <FAQ />
     </div>
   );
 };
