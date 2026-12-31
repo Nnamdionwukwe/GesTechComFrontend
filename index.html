@@ -276,8 +276,11 @@
         send_page_view: true,
       });
     </script>
+  </head>
+  <body>
+    <div id="root"></div>
 
-    <!-- ── No-JS fallback notice ── -->
+    <!-- ── No-JS fallback notice (must live in body per HTML spec) ── -->
     <noscript>
       <style>
         #root {
@@ -324,9 +327,7 @@
         </p>
       </div>
     </noscript>
-  </head>
-  <body>
-    <div id="root"></div>
+
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

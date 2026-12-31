@@ -16,6 +16,7 @@ import {
   BarChart3,
 } from "lucide-react";
 import styles from "./Portfolio.module.css";
+import FAQ from "../FAQ/FAQ";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5001";
 
@@ -340,6 +341,8 @@ const Portfolio = () => {
           </Link>
         </div>
       </section>
+
+      <FAQ />
     </div>
   );
 };
