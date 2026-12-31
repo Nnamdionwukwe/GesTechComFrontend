@@ -25,7 +25,6 @@ const ROUTES = [
   "/portfolio/sugar-cocktail-bar-digital-menu",
 ];
 
-// Per-route metadata (title, description, OG tags)
 const META = {
   "/": {
     title: "GesTechCom — Software & Web Development Company in Abuja, Nigeria",
@@ -110,112 +109,142 @@ const META = {
 
 const DIST_DIR = path.resolve("dist");
 
-async function run() {
-  const server = spawn("npx", ["serve", "-s", DIST_DIR, "-l", "4173"], {
-    stdio: "ignore",
-    shell: true,
-  });
-
-  await new Promise((r) => setTimeout(r, 2500));
-
-  const browser = await puppeteer.launch({
-    executablePath: CHROME_PATH,
-    headless: "new",
-  });
-
-  const page = await browser.newPage();
-  await page.setViewport({ width: 1280, height: 800 });
-
-  for (const route of ROUTES) {
-    console.log(`⏳ Prerendering ${route}`);
+async function getBrowser() {
+  // On Vercel / Linux CI, try serverless-compatible Chromium
+  if (process.env.VERCEL) {
     try {
-      await page.goto(`http://localhost:4173${route}`, {
-        waitUntil: "networkidle0",
-        timeout: 30000,
+      const chromium = (await import("@sparticuz/chromium")).default;
+      const puppeteerCore = await import("puppeteer-core");
+      console.log("🌐 Using @sparticuz/chromium for Vercel");
+      return await puppeteerCore.default.launch({
+        args: [...chromium.args, "--no-sandbox", "--disable-setuid-sandbox"],
+        executablePath: await chromium.executablePath(),
+        headless: chromium.headless,
       });
-
-      // Wait for React root to have real content
-      await page
-        .waitForFunction(
-          () => {
-            const root = document.getElementById("root");
-            return root && root.innerHTML.length > 200;
-          },
-          { timeout: 15000 },
-        )
-        .catch(() => {
-          console.log(`   ⚠️  Content wait timed out, saving anyway`);
-        });
-
-      // Extra wait for async fetches to finish
-      await new Promise((r) => setTimeout(r, 1200));
-
-      // Inject route-specific meta tags
-      const meta = META[route];
-      if (meta) {
-        await page.evaluate(
-          (m) => {
-            document.title = m.title;
-
-            const setMeta = (selector, attr, value) => {
-              let el = document.querySelector(selector);
-              if (!el) {
-                el = document.createElement("meta");
-                if (attr === "name") {
-                  el.setAttribute("name", value.name);
-                } else {
-                  el.setAttribute("property", value.name);
-                }
-                document.head.appendChild(el);
-              }
-              el.setAttribute("content", value.content);
-            };
-
-            setMeta('meta[name="description"]', "name", {
-              name: "description",
-              content: m.description,
-            });
-            setMeta('meta[property="og:title"]', "property", {
-              name: "og:title",
-              content: m.title,
-            });
-            setMeta('meta[property="og:description"]', "property", {
-              name: "og:description",
-              content: m.description,
-            });
-            setMeta('meta[property="og:url"]', "property", {
-              name: "og:url",
-              content: `https://gestechcom.com${m.route || ""}`,
-            });
-          },
-          { ...meta, route },
-        );
-      }
-
-      const html = await page.content();
-      const outDir = path.join(DIST_DIR, route === "/" ? "" : route);
-      fs.mkdirSync(outDir, { recursive: true });
-      fs.writeFileSync(path.join(outDir, "index.html"), html);
-      console.log(`✅ Wrote ${outDir}/index.html (${html.length} bytes)`);
     } catch (err) {
-      console.error(`❌ Failed on ${route}:`, err.message);
+      console.log("⚠️  @sparticuz/chromium not available:", err.message);
+      return null;
     }
   }
 
-  await browser.close();
-  server.kill();
+  // Local development — use system Chrome
+  try {
+    return await puppeteer.launch({
+      executablePath: CHROME_PATH,
+      headless: "new",
+      args: ["--no-sandbox", "--disable-setuid-sandbox"],
+    });
+  } catch (err) {
+    console.error("❌ Puppeteer launch failed:", err.message);
+    return null;
+  }
+}
 
-  // sitemap
+async function prerenderRoute(page, route) {
+  await page.goto(`http://localhost:4173${route}`, {
+    waitUntil: "networkidle0",
+    timeout: 30000,
+  });
+
+  await page
+    .waitForFunction(
+      () => {
+        const root = document.getElementById("root");
+        return root && root.innerHTML.length > 200;
+      },
+      { timeout: 15000 },
+    )
+    .catch(() => {
+      console.log(`   ⚠️  Content wait timed out, saving anyway`);
+    });
+
+  await new Promise((r) => setTimeout(r, 1200));
+
+  const meta = META[route];
+  if (meta) {
+    await page.evaluate(
+      (m, routePath) => {
+        document.title = m.title;
+
+        const setMeta = (selector, attrName, attrValue, contentValue) => {
+          let el = document.querySelector(selector);
+          if (!el) {
+            el = document.createElement("meta");
+            el.setAttribute(attrName, attrValue);
+            document.head.appendChild(el);
+          }
+          el.setAttribute("content", contentValue);
+        };
+
+        setMeta(
+          'meta[name="description"]',
+          "name",
+          "description",
+          m.description,
+        );
+        setMeta('meta[property="og:title"]', "property", "og:title", m.title);
+        setMeta(
+          'meta[property="og:description"]',
+          "property",
+          "og:description",
+          m.description,
+        );
+        setMeta(
+          'meta[property="og:url"]',
+          "property",
+          "og:url",
+          `https://gestechcom.com${routePath}`,
+        );
+        setMeta('meta[name="twitter:title"]', "name", "twitter:title", m.title);
+        setMeta(
+          'meta[name="twitter:description"]',
+          "name",
+          "twitter:description",
+          m.description,
+        );
+
+        let canonical = document.querySelector('link[rel="canonical"]');
+        if (!canonical) {
+          canonical = document.createElement("link");
+          canonical.setAttribute("rel", "canonical");
+          document.head.appendChild(canonical);
+        }
+        canonical.setAttribute(
+          "href",
+          `https://gestechcom.com${routePath === "/" ? "/" : routePath}`,
+        );
+      },
+      meta,
+      route,
+    );
+  }
+
+  const html = await page.content();
+  const outDir = path.join(DIST_DIR, route === "/" ? "" : route);
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, "index.html"), html);
+  console.log(`✅ Wrote ${outDir}/index.html (${html.length} bytes)`);
+}
+
+function generateSitemapAndRobots() {
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${ROUTES.map((r) => `  <url><loc>https://gestechcom.com${r}</loc></url>`).join(
-  "\n",
-)}
+${ROUTES.map((r) => {
+  const loc = `https://gestechcom.com${r === "/" ? "/" : r}`;
+  const priority =
+    r === "/"
+      ? "1.0"
+      : r.startsWith("/services/") || r === "/portfolio"
+        ? "0.9"
+        : r.startsWith("/portfolio/")
+          ? "0.8"
+          : "0.7";
+  return `  <url><loc>${loc}</loc><priority>${priority}</priority><changefreq>monthly</changefreq></url>`;
+}).join("\n")}
 </urlset>`;
   fs.writeFileSync(path.join(DIST_DIR, "sitemap.xml"), sitemap);
   console.log("✅ Wrote sitemap.xml");
 
-  // robots
   const robots = `User-agent: *
 Allow: /
 Disallow: /admin
@@ -236,13 +265,61 @@ User-agent: ClaudeBot
 Allow: /
 User-agent: PerplexityBot
 Allow: /
+User-agent: Google-Extended
+Allow: /
 
 Sitemap: https://gestechcom.com/sitemap.xml`;
   fs.writeFileSync(path.join(DIST_DIR, "robots.txt"), robots);
   console.log("✅ Wrote robots.txt");
 }
 
+async function run() {
+  console.log("🚀 Starting prerender...");
+
+  const browser = await getBrowser();
+
+  if (!browser) {
+    console.log(
+      "⏭️  No browser available — skipping prerender, generating sitemap + robots only",
+    );
+    generateSitemapAndRobots();
+    return;
+  }
+
+  const server = spawn("npx", ["serve", "-s", DIST_DIR, "-l", "4173"], {
+    stdio: "ignore",
+    shell: true,
+  });
+
+  await new Promise((r) => setTimeout(r, 2500));
+
+  try {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1280, height: 800 });
+
+    for (const route of ROUTES) {
+      console.log(`⏳ Prerendering ${route}`);
+      try {
+        await prerenderRoute(page, route);
+      } catch (err) {
+        console.error(`❌ Failed on ${route}:`, err.message);
+      }
+    }
+
+    await browser.close();
+  } finally {
+    server.kill();
+  }
+
+  generateSitemapAndRobots();
+  console.log("🎉 Prerender complete");
+}
+
 run().catch((e) => {
   console.error("❌ Prerender failed:", e);
-  process.exit(1);
+  // Don't fail the whole build — sitemap/robots are still useful
+  try {
+    generateSitemapAndRobots();
+  } catch {}
+  process.exit(0);
 });
